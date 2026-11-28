@@ -204,6 +204,9 @@ h2 { margin: 0; font: 700 13px "Manrope", sans-serif; letter-spacing: -.1px; }
 
 .part-meta { min-width: 0; flex: 1; }
 .part-name { display: block; overflow: hidden; color: #424e5c; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.wire-thickness { display: grid; grid-template-columns: auto minmax(35px, 1fr) auto; align-items: center; gap: 5px; margin-top: 5px; color: #78889a; font: 9px "Courier New", monospace; }
+.wire-thickness input { width: 100%; min-width: 35px; margin: 0; accent-color: #43e0c3; }
+.wire-thickness output { min-width: 25px; text-align: right; }
 .part-value { display: flex; align-items: center; gap: 3px; margin-top: 4px; color: #8a94a0; font: 10px "DM Mono", monospace; }
 .part-value input { width: 60px; min-width: 0; padding: 2px 3px; border: 1px solid #e5e9ef; border-radius: 3px; outline: none; color: #44505f; font: inherit; }
 .part-value input:focus { border-color: #8eafe0; }
@@ -251,8 +254,8 @@ h2 { margin: 0; font: 700 13px "Manrope", sans-serif; letter-spacing: -.1px; }
 .page-footer { padding: 20px 0 28px; color: #9aa3ae; font-size: 10px; text-align: center; }
 
 /* SVG circuit symbols and interactive nodes */
-.branch-line { stroke: #35485f; stroke-width: 2; stroke-linecap: round; fill: none; }
-.branch-line.wire { stroke: #76899e; stroke-width: 2; }
+.branch-line { stroke: #35485f; stroke-width: var(--branch-wire-width, 2px); stroke-linecap: round; fill: none; }
+.branch-line.wire { stroke: #76899e; stroke-width: var(--branch-wire-width, 2px); }
 .symbol-resistor { stroke: #35485f; stroke-width: 2; stroke-linejoin: round; fill: #fff; }
 .symbol-source { fill: #fff; stroke: #35485f; stroke-width: 2; }
 .symbol-mark { fill: #35485f; font: 12px "DM Mono", monospace; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -340,7 +343,7 @@ body { background: #080d14; }
 .canvas-tool-button:disabled { opacity: 0.35; cursor: default; }
 .canvas-status { display: flex; align-items: center; gap: 7px; margin-left: 4px; color: #718096; font: 9px "Courier New", monospace; }
 .canvas-status .status-dot { background: #62c09a; }
-.canvas-wrap { height: calc(100% - 68px); border: 0; background: #0b1119; }
+.canvas-wrap { height: calc(100% - 68px); border: 0; background: radial-gradient(ellipse at center, #101a26, #0b1119 76%); }
 #circuit-canvas { height: 100%; min-width: 620px; }
 .grid-fill { pointer-events: none; }
 
@@ -372,17 +375,34 @@ body { background: #080d14; }
 .status-dot { background: #62c09a; }
 .error-message { border-color: #693c3a; background: #271717; color: #f18a80; }
 
-.branch-line { stroke: #9fb2c8; }
-.branch-line.wire { stroke: #667c96; }
+.branch-line { stroke: #9fb2c8; stroke-width: var(--branch-wire-width, 2px); }
+.branch-line.wire { stroke: #667c96; stroke-width: var(--branch-wire-width, 2px); }
 .symbol-resistor { stroke: #b0c1d5; fill: #101820; }
 .symbol-source { fill: #101820; stroke: #75a2ef; }
 .symbol-mark { fill: #75a2ef; }
 .branch-label { fill: #8190a3; }
-.node-point { r: 6px; fill: #0d141d; stroke: #9fb2c8; stroke-width: 2; filter: drop-shadow(0 0 3px #75a2ef55); }
-.node-point:hover, .node-point.pending { r: 8px; fill: #75a2ef55; stroke: #b7d2ff; stroke-width: 3; filter: drop-shadow(0 0 7px #75a2ef); }
-.node-label { fill: #a3b1c2; font-weight: 700; font-size: 10px; paint-order: stroke; stroke: #0b1119; stroke-width: 3px; }
+.node-point { r: 4px; fill: #0d141d; stroke: #53647a; stroke-width: 1; opacity: .7; }
+.node-point.connected { r: 6px; stroke: #9fb2c8; stroke-width: 2; opacity: 1; filter: drop-shadow(0 0 3px #75a2ef55); }
+.node-point:hover, .node-point.pending { r: 8px; fill: #75a2ef55; stroke: #b7d2ff; stroke-width: 3; opacity: 1; filter: drop-shadow(0 0 7px #75a2ef); }
+.node-label { fill: #a3b1c2; font-weight: 700; font-size: 12px; paint-order: stroke; stroke: #0b1119; stroke-width: 4px; }
 .node-label.ground-label { fill: #62c09a; }
 .ground-symbol { stroke: #62c09a; }
+.ground-symbol.selected { filter: drop-shadow(0 0 6px #62c09a); }
+
+.current-flow {
+  fill: none;
+  stroke: #43e0c3;
+  stroke-width: var(--current-flow-width, 4px);
+  stroke-linecap: round;
+  stroke-dasharray: 1 12;
+  animation: current-flow 0.65s linear infinite;
+  filter: drop-shadow(0 0 4px #43e0c399);
+  pointer-events: none;
+}
+
+@keyframes current-flow {
+  to { stroke-dashoffset: -26; }
+}
 
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 180px minmax(560px, 1fr); height: auto; min-height: 760px; }
@@ -402,4 +422,56 @@ body { background: #080d14; }
   .tool-card small { display: none; }
   .parts-list { max-height: 128px; grid-template-columns: 1fr 1fr; }
   #circuit-canvas { min-width: 620px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current-flow { animation: none; }
+}
+
+@page {
+  size: landscape;
+  margin: 12mm;
+}
+
+@media print {
+  body { min-width: 0; background: #fff; color: #17212d; }
+  .app-shell { min-height: 0; padding: 0; }
+  .topbar { height: auto; margin: 0; border-bottom-color: #cbd2da; }
+  .brand { color: #17212d; }
+  .brand-mark { background: #dce8f8; color: #17212d; }
+  .topbar-actions, .palette-panel, .canvas-actions, .remove-part, #tool-hint { display: none; }
+  .workspace {
+    height: auto;
+    min-height: 0;
+    max-width: none;
+    margin: 10px 0 0;
+    grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+    gap: 10px;
+  }
+  .editor-column { min-width: 0; grid-template-rows: minmax(300px, 58vh) auto; gap: 10px; }
+  .panel { border-color: #cbd2da; background: #fff; box-shadow: none; break-inside: avoid; }
+  .panel-heading { border-bottom-color: #e0e4e9; }
+  .panel-heading h2, .results-heading h2, .part-name, .part-kind,
+  .result-label, .result-value, .results-footnote { color: #17212d; }
+  .muted, .part-value { color: #586574; }
+  .canvas-wrap { height: calc(58vh - 68px); background: #fff; }
+  #circuit-canvas { width: 100%; min-width: 0; height: 100%; }
+  .grid-fill { opacity: .22; }
+  .branch-line, .branch-line.wire, .symbol-resistor, .symbol-source,
+  .symbol-mark, .branch-label, .node-label, .ground-symbol { color: #17212d; stroke: #26384d; fill: none; }
+  .symbol-mark, .branch-label, .node-label { fill: #26384d; }
+  .node-point { fill: #fff; stroke: #64748b; filter: none; }
+  .node-label { stroke: #fff; }
+  .node-label.ground-label, .ground-symbol { fill: #257653; stroke: #257653; }
+  .current-flow { stroke: #009b84; filter: none; animation: none; }
+  .results-panel { min-height: 0; }
+  .results-heading, .results-footnote, .result-row { border-color: #e0e4e9; }
+  .results-content { background: #fff; }
+  .result-value.positive { color: #176f4e; }
+  .result-value.negative { color: #b13d34; }
+  .part-card { border-color: #e0e4e9; background: #fff; }
+  .part-value input { border: 0; background: transparent; color: #17212d; }
+  .wire-thickness input { display: none; }
+  .parts-list { max-height: none; overflow: visible; }
+  .results-footnote { border-top-color: #e0e4e9; }
 }

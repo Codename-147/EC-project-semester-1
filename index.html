@@ -18,6 +18,7 @@
           <span class="mode-chip"><i></i> DC MODE</span>
           <button id="clear-button" class="icon-button" type="button" title="Clear circuit" aria-label="Clear circuit">✕</button>
           <button id="reset-button" class="icon-button" type="button" title="Reset example" aria-label="Reset example">↻</button>
+          <button id="print-button" class="icon-button print-button" type="button" title="Print circuit and analysis" aria-label="Print circuit and analysis">⎙</button>
           <button class="run-button" id="run-button" type="button"><span aria-hidden="true">▶</span> Run circuit</button>
         </div>
       </header>
@@ -66,11 +67,11 @@
             <div class="panel-heading">
               <div>
                 <h2>Circuit canvas</h2>
-                <p id="tool-hint" class="muted">Choose a component, then click two grid nodes.</p>
+                <p id="tool-hint" class="muted">Choose a component, then click any two grid nodes to connect it.</p>
               </div>
               <div class="canvas-actions">
-                <button id="rotate-button" class="canvas-tool-button" type="button" title="Rotate selected component" disabled>↻</button>
-                <button id="delete-button" class="canvas-tool-button danger" type="button" title="Delete selected component" disabled>⌫</button>
+                <button id="rotate-button" class="canvas-tool-button" type="button" title="Rotate selected component, wire, or ground 45°" aria-label="Rotate selected component, wire, or ground 45 degrees" disabled>↻</button>
+                <button id="delete-button" class="canvas-tool-button danger" type="button" title="Delete selected component or ground" aria-label="Delete selected component or ground" disabled>⌫</button>
                 <span class="canvas-status"><span class="status-dot"></span><span id="component-count">0 components</span></span>
               </div>
             </div>
@@ -80,11 +81,14 @@
                   <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse" x="70" y="40">
                     <circle cx="0" cy="0" r="2" fill="#3d4a5b"></circle>
                   </pattern>
+                  <marker id="current-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#43e0c3"></path>
+                  </marker>
                 </defs>
                 <rect class="grid-fill" x="0" y="0" width="780" height="400" fill="url(#grid)"></rect>
-                <g id="branches"></g>
                 <g id="grounds"></g>
                 <g id="nodes"></g>
+                <g id="branches"></g>
               </svg>
             </div>
           </div>
@@ -93,7 +97,7 @@
             <div class="panel-heading parts-heading">
               <div>
                 <h2>Placed components</h2>
-                <p class="muted">Select a value to edit it</p>
+                <p class="muted">Edit values and adjust wire or lead thickness per branch</p>
               </div>
             </div>
             <div id="parts-list" class="parts-list" aria-live="polite"></div>
@@ -115,7 +119,7 @@
               <p>Run the circuit to calculate node voltages and branch currents.</p>
             </div>
           </div>
-          <div class="results-footnote"><span class="status-dot"></span> Modified nodal analysis · DC steady state</div>
+          <div class="results-footnote"><span class="status-dot"></span> DC steady state · Animated arrows show conventional current flow</div>
         </aside>
       </section>
     </main>
