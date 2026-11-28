@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1018">
+    <title>Node Lab — DC Circuit Workbench</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Node Lab home">
+          <span class="brand-mark" aria-hidden="true">N</span>
+          <span>NODE<span class="brand-light">LAB</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="mode-chip"><i></i> DC MODE</span>
+          <button id="clear-button" class="icon-button" type="button" title="Clear circuit" aria-label="Clear circuit">✕</button>
+          <button id="reset-button" class="icon-button" type="button" title="Reset example" aria-label="Reset example">↻</button>
+          <button class="run-button" id="run-button" type="button"><span aria-hidden="true">▶</span> Run circuit</button>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="Circuit editor">
+        <aside class="panel palette-panel">
+          <div class="palette-heading">
+            <div>
+              <p class="eyebrow">COMPONENTS</p>
+              <h1>Parts library</h1>
+            </div>
+          </div>
+          <div class="tool-row" role="toolbar" aria-label="Circuit tools">
+            <button class="tool-card active" data-tool="select" type="button" aria-pressed="true">
+              <span class="component-glyph">↖</span><span><strong>Select</strong><small>Move / inspect</small></span>
+            </button>
+            <button class="tool-card" data-tool="source" type="button" aria-pressed="false">
+              <span class="component-glyph source-glyph">＋</span><span><strong>DC supply</strong><small>9 V default</small></span>
+            </button>
+            <button class="tool-card" data-tool="resistor" type="button" aria-pressed="false">
+              <span class="component-glyph resistor-glyph">⌁</span><span><strong>Resistor</strong><small>Ω</small></span>
+            </button>
+            <button class="tool-card" data-tool="variable" type="button" aria-pressed="false">
+              <span class="component-glyph resistor-glyph">╱⌁</span><span><strong>Variable resistor</strong><small>Potentiometer</small></span>
+            </button>
+            <button class="tool-card" data-tool="capacitor" type="button" aria-pressed="false">
+              <span class="component-glyph">━━╫━━</span><span><strong>Capacitor</strong><small>Farads</small></span>
+            </button>
+            <button class="tool-card" data-tool="inductor" type="button" aria-pressed="false">
+              <span class="component-glyph">⌇⌇</span><span><strong>Inductor</strong><small>Henry</small></span>
+            </button>
+            <button class="tool-card" data-tool="switch" type="button" aria-pressed="false">
+              <span class="component-glyph switch-glyph">⏐／</span><span><strong>Switch</strong><small>Open / closed</small></span>
+            </button>
+            <button class="tool-card" data-tool="wire" type="button" aria-pressed="false">
+              <span class="component-glyph">━━</span><span><strong>Wire</strong><small>Ideal connection</small></span>
+            </button>
+            <button class="tool-card" data-tool="ground" type="button" aria-pressed="false">
+              <span class="component-glyph">⏚</span><span><strong>Ground</strong><small>Reference 0 V</small></span>
+            </button>
+          </div>
+        </aside>
+
+        <section class="editor-column">
+          <div class="panel canvas-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Circuit canvas</h2>
+                <p id="tool-hint" class="muted">Choose a component, then click two grid nodes.</p>
+              </div>
+              <div class="canvas-actions">
+                <button id="rotate-button" class="canvas-tool-button" type="button" title="Rotate selected component" disabled>↻</button>
+                <button id="delete-button" class="canvas-tool-button danger" type="button" title="Delete selected component" disabled>⌫</button>
+                <span class="canvas-status"><span class="status-dot"></span><span id="component-count">0 components</span></span>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <svg id="circuit-canvas" viewBox="0 0 780 400" role="application" aria-label="Circuit grid. Choose a tool and click grid nodes to add components.">
+                <defs>
+                  <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse" x="70" y="40">
+                    <circle cx="0" cy="0" r="2" fill="#3d4a5b"></circle>
+                  </pattern>
+                </defs>
+                <rect class="grid-fill" x="0" y="0" width="780" height="400" fill="url(#grid)"></rect>
+                <g id="branches"></g>
+                <g id="grounds"></g>
+                <g id="nodes"></g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel parts-panel">
+            <div class="panel-heading parts-heading">
+              <div>
+                <h2>Placed components</h2>
+                <p class="muted">Select a value to edit it</p>
+              </div>
+            </div>
+            <div id="parts-list" class="parts-list" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <aside class="panel results-panel" aria-label="Analysis results">
+          <div class="results-heading">
+            <div class="results-icon" aria-hidden="true">∿</div>
+            <div>
+              <h2>Analysis</h2>
+              <p id="result-status" class="muted">Ready when you are</p>
+            </div>
+          </div>
+          <div id="results" class="results-content">
+            <div class="empty-state">
+              <span class="empty-icon" aria-hidden="true">⌁</span>
+              <strong>No reading yet</strong>
+              <p>Run the circuit to calculate node voltages and branch currents.</p>
+            </div>
+          </div>
+          <div class="results-footnote"><span class="status-dot"></span> Modified nodal analysis · DC steady state</div>
+        </aside>
+      </section>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
