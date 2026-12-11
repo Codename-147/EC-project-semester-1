@@ -82,8 +82,6 @@ Launch the website.
 ## Prompt 9
 
 ```text
-(Attached: WhatsApp Image 2026-12-06 at 9.07.45 AM.jpeg)
-Make the website look like this screenshot.
 Circuits are not being solved correctly when multiple DC sources are used.
 Make sure the calculations are accurate.
 Make the components on the grid smoother to interact with.
@@ -133,4 +131,18 @@ Make the whole process smoother and more efficient.
 Make dragging work with the left mouse button.
 Make sure the DC circuit workspace does not shake while the user interacts with it.
 Recheck the whole code.
+```
+## Session 3
+
+## Prompt 1
+
+```text
+in the pdf there should be a screen shot of the dc workspace circuit.
+```
+## Prompt 2
+
+```text
+Add Voltage dependent Current and voltage sources, and current dependent current and voltage sources.
+Make sure that the components accuratewly perform there work.
+The web should tell when there is an error in the circuit.
 ```
