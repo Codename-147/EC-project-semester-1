@@ -1,3 +1,6 @@
+/* =========================================================================
+   2. INTERACTIVE PDF REPORT GENERATOR (With Live Workspace Screenshot)
+   ========================================================================= */
 (() => {
   'use strict';
 
@@ -14,13 +17,15 @@
       formatCurrent,
       formatVoltage,
       formatSignedCurrent,
+      formatPower,
       computeWireCurrents,
-      statusMessage
+      statusMessage,
+      workspaceSnapshot
     } = ctx;
 
     const pageWidth = 595;
     const pageHeight = 842;
-    const margin = 42;
+    const margin = 40;
     const contentWidth = pageWidth - margin * 2;
     const pages = [];
     let commands = [];
@@ -33,28 +38,35 @@
 
     const safeText = (value) => String(value)
       .replaceAll('Ω', 'ohm').replaceAll('μ', 'u').replaceAll('µ', 'u')
-      .replaceAll('→', 'to').replaceAll('−', '-').replaceAll('·', '|')
-      .replaceAll('∞', 'infinity').replace(/[^\x20-\x7E]/g, '?')
+      .replaceAll('→', '->').replaceAll('−', '-').replaceAll('·', '|')
+      .replaceAll('∞', 'infinity').replaceAll('°', ' deg')
+      .replace(/[^\x20-\x7E]/g, '?')
       .replaceAll('\\', '\\\\').replaceAll('(', '\\(').replaceAll(')', '\\)');
 
     const addText = (x, y, value, size = 9, hex = '#26323d', bold = false, maxWidth = Infinity) => {
       let text = String(value);
-      const maxLength = Number.isFinite(maxWidth) ? Math.max(1, Math.floor(maxWidth / (size * 0.53))) : Infinity;
+      const maxLength = Number.isFinite(maxWidth) ? Math.max(1, Math.floor(maxWidth / (size * 0.52))) : Infinity;
       if (text.length > maxLength) text = `${text.slice(0, Math.max(0, maxLength - 3))}...`;
       commands.push(`${color(hex)} rg BT /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(2)} ${y.toFixed(2)} Td (${safeText(text)}) Tj ET`);
     };
 
-    const addRect = (x, y, width, height, hex, stroke = false) => {
-      commands.push(`${color(hex)} ${stroke ? 'RG' : 'rg'} 0.8 w ${x.toFixed(2)} ${y.toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re ${stroke ? 'S' : 'f'}`);
+    const addRect = (x, y, width, height, hex, stroke = false, lineWidth = 0.8) => {
+      commands.push(`${color(hex)} ${stroke ? 'RG' : 'rg'} ${lineWidth} w ${x.toFixed(2)} ${y.toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re ${stroke ? 'S' : 'f'}`);
     };
 
     const addLine = (x1, y1, x2, y2, hex = '#dce4e9', width = 0.8) => {
       commands.push(`${color(hex)} RG ${width} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S`);
     };
 
-    const addCircle = (cx, cy, r, hex, stroke = false) => {
+    const addPolygon = (pts, hex, stroke = false, lineWidth = 1.2) => {
+      if (!pts.length) return;
+      const path = pts.map((p, i) => `${p.x.toFixed(2)} ${p.y.toFixed(2)} ${i === 0 ? 'm' : 'l'}`).join(' ');
+      commands.push(`${color(hex)} ${stroke ? 'RG' : 'rg'} ${lineWidth} w ${path} h ${stroke ? 'S' : 'f'}`);
+    };
+
+    const addCircle = (cx, cy, r, hex, stroke = false, lineWidth = 0.9) => {
       const k = 0.5522847498 * r;
-      commands.push(`${color(hex)} ${stroke ? 'RG' : 'rg'} 0.9 w ` +
+      commands.push(`${color(hex)} ${stroke ? 'RG' : 'rg'} ${lineWidth} w ` +
         `${(cx + r).toFixed(2)} ${cy.toFixed(2)} m ` +
         `${(cx + r).toFixed(2)} ${(cy + k).toFixed(2)} ${(cx + k).toFixed(2)} ${(cy + r).toFixed(2)} ${cx.toFixed(2)} ${(cy + r).toFixed(2)} c ` +
         `${(cx - k).toFixed(2)} ${(cy + r).toFixed(2)} ${(cx - r).toFixed(2)} ${(cy + k).toFixed(2)} ${(cx - r).toFixed(2)} ${cy.toFixed(2)} c ` +
@@ -63,25 +75,22 @@
         `${stroke ? 'S' : 'f'}`);
     };
 
-    const addTriangle = (p1, p2, p3, hex) => {
-      commands.push(`${color(hex)} rg ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} m ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} l ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} l h f`);
-    };
-
     const openPage = () => {
       commands = [];
-      addRect(0, 0, pageWidth, pageHeight, '#f5f7f9');
-      addRect(0, 770, pageWidth, 72, '#16232e');
-      addText(margin, 810, 'CURRENT  /  CIRCUIT STUDIO', 9, '#75e0bd', true);
-      addText(margin, 787, 'DC Circuit Schematic & Analysis Report', 17, '#f4f7f8', true);
-      addText(pageWidth - margin - 105, 810, new Date().toLocaleDateString(), 8, '#b8c5ce', false, 105);
-      cursorY = 746;
+      addRect(0, 0, pageWidth, pageHeight, '#f2f5f8');
+      addRect(0, 766, pageWidth, 76, '#121b24');
+      addRect(0, 766, pageWidth, 3, '#35a97d');
+      addText(margin, 811, 'CURRENT  /  CIRCUIT STUDIO', 9, '#65e2bd', true);
+      addText(margin, 786, 'DC Circuit Schematic & Engineering Analysis', 17, '#f4f7f8', true);
+      const timestamp = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+      addText(pageWidth - margin - 135, 811, timestamp, 8, '#b8c5ce', false, 135);
+      addText(pageWidth - margin - 135, 796, 'DC OPERATING POINT', 7.5, '#788896', true, 135);
+      cursorY = 744;
     };
 
     const closePage = () => {
-      const pageNumber = pages.length + 1;
-      addLine(margin, 34, pageWidth - margin, 34, '#d7e0e6', 0.6);
-      addText(margin, 19, 'Generated by Current Circuit Studio | SI units', 7, '#76838e');
-      addText(pageWidth - margin - 48, 19, `PAGE ${pageNumber}`, 7, '#76838e', true);
+      addLine(margin, 36, pageWidth - margin, 36, '#d5dfe6', 0.7);
+      addText(margin, 21, 'Generated by Current Circuit Studio  |  Standard SI Units (V, A, ohm, W)', 7.5, '#6a7885');
       pages.push(commands.join('\n'));
     };
 
@@ -96,16 +105,17 @@
 
     const drawTable = (title, columns, rows) => {
       if (!rows.length) return;
-      ensureSpace(56);
-      addText(margin, cursorY, title.toUpperCase(), 9, '#1e765c', true);
-      cursorY -= 13;
+      ensureSpace(68);
+      addText(margin, cursorY, title.toUpperCase(), 9, '#196f55', true);
+      cursorY -= 22;
       const widths = columns.map((column) => column.width);
       const rowHeight = 20;
       const drawHead = () => {
-        addRect(margin, cursorY - 5, contentWidth, rowHeight, '#e4ebef');
-        let x = margin + 8;
+        addRect(margin, cursorY - 5, contentWidth, rowHeight, '#dfe8ee');
+        addLine(margin, cursorY - 5, margin + contentWidth, cursorY - 5, '#c2d0da', 0.8);
+        let x = margin + 6;
         columns.forEach((column, index) => {
-          addText(x, cursorY + 2, column.label, 7.5, '#46545f', true, widths[index] - 12);
+          addText(x, cursorY + 2, column.label, 7.2, '#33424e', true, widths[index] - 10);
           x += widths[index];
         });
         cursorY -= rowHeight;
@@ -114,14 +124,17 @@
       for (const [rowIndex, row] of rows.entries()) {
         if (cursorY - rowHeight < 52) {
           newPage();
-          addText(margin, cursorY, `${title.toUpperCase()} (CONTINUED)`, 9, '#1e765c', true);
-          cursorY -= 13;
+          addText(margin, cursorY, `${title.toUpperCase()} (CONTINUED)`, 9, '#196f55', true);
+          cursorY -= 22;
           drawHead();
         }
-        if (rowIndex % 2 === 0) addRect(margin, cursorY - 5, contentWidth, rowHeight, '#fbfcfd');
-        let x = margin + 8;
+        addRect(margin, cursorY - 5, contentWidth, rowHeight, rowIndex % 2 === 0 ? '#ffffff' : '#f2f6f9');
+        addLine(margin, cursorY - 5, margin + contentWidth, cursorY - 5, '#e6edf2', 0.5);
+        let x = margin + 6;
         row.forEach((value, index) => {
-          addText(x, cursorY + 2, value, 7.5, '#34424d', false, widths[index] - 12);
+          const isBold = Boolean(columns[index].bold);
+          const hex = columns[index].color || '#2c3944';
+          addText(x, cursorY + 2, value, 7.5, hex, isBold, widths[index] - 10);
           x += widths[index];
         });
         cursorY -= rowHeight;
@@ -132,58 +145,89 @@
     openPage();
     const currentText = result
       ? (result.current === null ? 'Undetermined' : formatCurrent(result.current))
-      : 'Not available';
+      : 'N/A';
+    const powerText = result
+      ? (result.totalPower === null ? 'Undetermined' : formatPower(result.totalPower))
+      : 'N/A';
     const statusText = result
-      ? (result.branchRows.some((branch) => branch.current === null) ? 'Solved with undetermined ideal-branch current(s)' : 'Solved successfully')
-      : 'Simulation could not be solved; see app status';
+      ? (result.branchRows.some((branch) => branch.current === null)
+        ? 'Solved with undetermined ideal-branch current(s)'
+        : 'Solved successfully - steady-state DC operating point converged')
+      : 'Simulation did not converge - see diagnostic status below';
 
-    addText(margin, cursorY, 'SIMULATION SUMMARY', 9, '#1e765c', true);
-    cursorY -= 16;
-    addText(margin, cursorY, statusText, 10, result ? '#26323d' : '#9a493f', true);
-    cursorY -= 26;
+    addRect(margin, cursorY - 26, contentWidth, 26, result ? '#e6f4ef' : '#fbeceb');
+    addRect(margin, cursorY - 26, 3.5, 26, result ? '#238a68' : '#c04b3f');
+    addText(margin + 11, cursorY - 11, 'SOLVER STATUS', 7, result ? '#1e7356' : '#9e3b31', true);
+    addText(margin + 11, cursorY - 21, statusText, 8.8, '#23303b', true, contentWidth - 18);
+    cursorY -= 38;
 
+    const sourceCount = state.components.filter((c) => ['battery', 'isource', 'vcvs', 'ccvs', 'vccs', 'cccs'].includes(c.type)).length;
     const metrics = [
       ['COMPONENTS', String(realComponents().length)],
       ['WIRES', String(state.wires.length)],
-      ['DC SOURCES', String(state.components.filter((component) => component.type === 'battery').length)],
-      ['MAX BRANCH CURRENT', currentText]
+      ['SOURCES', String(sourceCount)],
+      ['MAX CURRENT', currentText],
+      ['LOAD POWER', powerText]
     ];
-    const gap = 9;
-    const metricWidth = (contentWidth - gap * 3) / 4;
+    const gap = 8;
+    const metricWidth = (contentWidth - gap * (metrics.length - 1)) / metrics.length;
     metrics.forEach(([label, value], index) => {
       const x = margin + index * (metricWidth + gap);
-      addRect(x, cursorY - 40, metricWidth, 40, '#eaf2ef');
-      addText(x + 8, cursorY - 15, label, 6.5, '#60756e', true, metricWidth - 14);
-      addText(x + 8, cursorY - 31, value, 9, '#1c6b53', true, metricWidth - 14);
+      addRect(x, cursorY - 40, metricWidth, 40, '#ffffff');
+      addRect(x, cursorY - 40, metricWidth, 40, '#d7e2e9', true, 0.7);
+      addText(x + 7, cursorY - 14, label, 6.2, '#627280', true, metricWidth - 12);
+      addText(x + 7, cursorY - 30, value, 9.2, '#18684f', true, metricWidth - 12);
     });
-    cursorY -= 58;
+    cursorY -= 54;
 
     if (result) {
       const sourceLine = result.sourceVoltages.length
-        ? result.sourceVoltages.map((source) => `${source.label}: ${formatNumber(source.value)} V`).join(' | ')
-        : 'No DC sources';
-      addText(margin, cursorY, `Sources: ${sourceLine}`, 8, '#4e5b65', false, contentWidth);
-      cursorY -= 13;
-      const resistanceText = result.equivalentResistance === null ? 'not defined' : `${formatNumber(result.equivalentResistance)} ohm`;
-      addText(margin, cursorY, `Equivalent resistance (single source): ${resistanceText}`, 8, '#4e5b65');
-      cursorY -= 18;
+        ? result.sourceVoltages.map((source) => `${source.label} = ${formatNumber(source.value)} ${source.unit}`).join('  |  ')
+        : 'Dependent / passive network';
+      const resistanceText = result.equivalentResistance === null
+        ? 'N/A'
+        : `${formatNumber(result.equivalentResistance)} ohm`;
+      addText(margin, cursorY, `Independent Sources: ${sourceLine}    |    Equivalent Resistance: ${resistanceText}`, 8, '#465562', false, contentWidth);
+      cursorY -= 16;
     } else {
       addText(margin, cursorY, statusMessage, 8, '#9a493f', false, contentWidth);
-      cursorY -= 14;
+      cursorY -= 16;
     }
 
-    if (realComponents().length || state.wires.length) {
-      const panelHeight = 250;
-      ensureSpace(panelHeight + 24);
+    // DC Workspace Circuit Screenshot Section
+    if (workspaceSnapshot && workspaceSnapshot.rgba) {
+      const headerHeight = 24;
+      const aspect = workspaceSnapshot.height / workspaceSnapshot.width;
+      const imgDrawW = contentWidth;
+      const imgDrawH = Math.min(280, Math.round(imgDrawW * aspect));
+      const panelHeight = headerHeight + imgDrawH;
+
+      ensureSpace(panelHeight + 22);
       const panelY = cursorY - panelHeight;
-      addRect(margin, panelY, contentWidth, panelHeight, '#11171e');
-      addRect(margin, panelY, contentWidth, panelHeight, '#2d3b47', true);
-      addText(margin + 12, panelY + panelHeight - 17, 'CIRCUIT DIAGRAM & NODE LABELS (AS SHOWN IN STUDIO)', 8, '#65e2bd', true);
+
+      addRect(margin, panelY, contentWidth, panelHeight, '#10161d');
+      addRect(margin, panelY + imgDrawH, contentWidth, headerHeight, '#151e27');
+      addText(margin + 12, panelY + imgDrawH + 9, 'DC WORKSPACE CIRCUIT SCREENSHOT', 8, '#65e2bd', true);
+      addText(pageWidth - margin - 155, panelY + imgDrawH + 9, 'Live Canvas Capture (2x DPI)', 7, '#8c9aa7', false, 150);
+
+      commands.push(`q ${imgDrawW.toFixed(2)} 0 0 ${imgDrawH.toFixed(2)} ${margin.toFixed(2)} ${panelY.toFixed(2)} cm /Im1 Do Q`);
+      addRect(margin, panelY, contentWidth, panelHeight, '#2b3946', true, 1.0);
+
+      cursorY = panelY - 22;
+    } else if (realComponents().length || state.wires.length) {
+      const panelHeight = 258;
+      ensureSpace(panelHeight + 22);
+      const panelY = cursorY - panelHeight;
+      addRect(margin, panelY, contentWidth, panelHeight, '#10161d');
+      addRect(margin, panelY, contentWidth, panelHeight, '#2b3946', true, 1.0);
+      addRect(margin, panelY + panelHeight - 24, contentWidth, 24, '#151e27');
+      addText(margin + 12, panelY + panelHeight - 15, 'CIRCUIT SCHEMATIC & NODE VOLTAGES', 8, '#65e2bd', true);
+      addText(pageWidth - margin - 145, panelY + panelHeight - 15, 'Conventional Current (+ -> -)', 7, '#8c9aa7', false, 140);
 
       const allPoints = [
         ...realComponents().flatMap((component) => [
-          { x: component.x - 60, y: component.y - 50 },
-          { x: component.x + 60, y: component.y + 50 },
+          { x: component.x - 68, y: component.y - 54 },
+          { x: component.x + 68, y: component.y + 54 },
           ...terminalSides(component).map((side) => getTerminalPosition(terminalId(component, side)))
         ]),
         ...state.wires.flatMap((w) => [getTerminalPosition(w.from), getTerminalPosition(w.to)])
@@ -193,229 +237,307 @@
       const maxX = Math.max(...allPoints.map((p) => p.x));
       const minY = Math.min(...allPoints.map((p) => p.y));
       const maxY = Math.max(...allPoints.map((p) => p.y));
+      const spanX = Math.max(120, maxX - minX);
+      const spanY = Math.max(90, maxY - minY);
 
-      const drawW = contentWidth - 48;
-      const drawH = panelHeight - 48;
-      const scale = Math.min(drawW / Math.max(120, maxX - minX), drawH / Math.max(120, maxY - minY));
-      const centerX = (minX + maxX) / 2;
-      const centerY = (minY + maxY) / 2;
+      const plotLeft = margin + 24;
+      const plotRight = margin + contentWidth - 24;
+      const plotBottom = panelY + 20;
+      const plotTop = panelY + panelHeight - 36;
+      const scale = Math.min((plotRight - plotLeft) / spanX, (plotTop - plotBottom) / spanY);
+      const offsetX = plotLeft + ((plotRight - plotLeft) - spanX * scale) / 2;
+      const offsetY = plotTop - ((plotTop - plotBottom) - spanY * scale) / 2;
 
-      const mapPoint = (pt) => ({
-        x: margin + contentWidth / 2 + (pt.x - centerX) * scale,
-        y: panelY + (panelHeight - 20) / 2 - (pt.y - centerY) * scale
+      const mapPt = (pt) => ({
+        x: offsetX + (pt.x - minX) * scale,
+        y: offsetY - (pt.y - minY) * scale
       });
 
-      const localToPdf = (comp, lx, ly) => {
-        const rad = comp.rotation * Math.PI / 180;
-        const wx = comp.x + lx * Math.cos(rad) - ly * Math.sin(rad);
-        const wy = comp.y + lx * Math.sin(rad) + ly * Math.cos(rad);
-        return mapPoint({ x: wx, y: wy });
-      };
+      for (let gx = plotLeft; gx <= plotRight; gx += 24) {
+        addLine(gx, plotBottom, gx, plotTop, '#18222d', 0.4);
+      }
+      for (let gy = plotBottom; gy <= plotTop; gy += 24) {
+        addLine(plotLeft, gy, plotRight, gy, '#18222d', 0.4);
+      }
 
       const wireCurrents = result ? computeWireCurrents(result.branchRows) : null;
 
       for (const wire of state.wires) {
-        const pFrom = getTerminalPosition(wire.from);
-        const pTo = getTerminalPosition(wire.to);
-        if (!pFrom || !pTo) continue;
-        const mFrom = mapPoint(pFrom);
-        const mTo = mapPoint(pTo);
-        const amount = wireCurrents ? wireCurrents.get(wire.id) : 0;
-        const isActive = amount && Math.abs(amount) > 1e-9;
-        addLine(mFrom.x, mFrom.y, mTo.x, mTo.y, isActive ? '#65e2bd' : '#3d8f72', isActive ? 1.5 : 1.1);
+        const p1 = getTerminalPosition(wire.from);
+        const p2 = getTerminalPosition(wire.to);
+        if (!p1 || !p2) continue;
+        const m1 = mapPt(p1);
+        const m2 = mapPt(p2);
+        addLine(m1.x, m1.y, m2.x, m2.y, '#50c49b', 1.4);
 
-        if (isActive) {
-          const start = amount > 0 ? mFrom : mTo;
-          const end = amount > 0 ? mTo : mFrom;
-          const len = Math.hypot(end.x - start.x, end.y - start.y);
-          if (len >= 18) {
-            const midX = (start.x + end.x) / 2;
-            const midY = (start.y + end.y) / 2;
-            const ang = Math.atan2(end.y - start.y, end.x - start.x);
+        const cur = wireCurrents ? wireCurrents.get(wire.id) : null;
+        if (cur && Math.abs(cur) > 1e-9) {
+          const s = cur > 0 ? m1 : m2;
+          const e = cur > 0 ? m2 : m1;
+          const len = Math.hypot(e.x - s.x, e.y - s.y);
+          if (len > 22) {
+            const ang = Math.atan2(e.y - s.y, e.x - s.x);
+            const mx = (s.x + e.x) / 2;
+            const my = (s.y + e.y) / 2;
             const sz = 4.2;
-            const tip = { x: midX + Math.cos(ang) * sz, y: midY + Math.sin(ang) * sz };
-            const left = { x: midX + Math.cos(ang + 2.45) * sz, y: midY + Math.sin(ang + 2.45) * sz };
-            const right = { x: midX + Math.cos(ang - 2.45) * sz, y: midY + Math.sin(ang - 2.45) * sz };
-            addTriangle(tip, left, right, '#eafff6');
+            addPolygon([
+              { x: mx + Math.cos(ang) * sz, y: my + Math.sin(ang) * sz },
+              { x: mx + Math.cos(ang + 2.4) * sz, y: my + Math.sin(ang + 2.4) * sz },
+              { x: mx + Math.cos(ang - 2.4) * sz, y: my + Math.sin(ang - 2.4) * sz }
+            ], '#65e2bd', false);
           }
         }
       }
 
       for (const comp of realComponents()) {
-        const strokeHex = comp.type === 'lamp' ? '#efbd6c' : '#d9e3e8';
+        const center = mapPt({ x: comp.x, y: comp.y });
+        const sides = terminalSides(comp);
+        const posA = getTerminalPosition(terminalId(comp, 'a'));
+        const posB = sides.includes('b') ? getTerminalPosition(terminalId(comp, 'b')) : null;
+        const mA = posA ? mapPt(posA) : center;
+        const mB = posB ? mapPt(posB) : center;
+
+        if (comp.type === 'ground') {
+          addLine(mA.x, mA.y, center.x, center.y, '#d9e3e8', 1.3);
+          addLine(center.x - 9, center.y, center.x + 9, center.y, '#65e2bd', 1.5);
+          addLine(center.x - 6, center.y - 4, center.x + 6, center.y - 4, '#65e2bd', 1.3);
+          addLine(center.x - 3, center.y - 8, center.x + 3, center.y - 8, '#65e2bd', 1.1);
+          addText(center.x, center.y - 16, comp.label, 7, '#e7edf2', true);
+          continue;
+        }
+
+        const dx = mB.x - mA.x;
+        const dy = mB.y - mA.y;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const px = -uy;
+        const py = ux;
+        const bodyHalf = Math.min(16, dist * 0.34);
+
+        const lead1End = { x: center.x - ux * bodyHalf, y: center.y - uy * bodyHalf };
+        const lead2Start = { x: center.x + ux * bodyHalf, y: center.y + uy * bodyHalf };
+
+        addLine(mA.x, mA.y, lead1End.x, lead1End.y, '#d9e3e8', 1.2);
+        addLine(lead2Start.x, lead2Start.y, mB.x, mB.y, '#d9e3e8', 1.2);
+
         if (comp.type === 'battery') {
-          const a = localToPdf(comp, -48, 0), l1 = localToPdf(comp, -10, 0);
-          const l2 = localToPdf(comp, 10, 0), b = localToPdf(comp, 48, 0);
-          const mTop = localToPdf(comp, -5, -13), mBot = localToPdf(comp, -5, 13);
-          const pTop = localToPdf(comp, 5, -21), pBot = localToPdf(comp, 5, 21);
-          addLine(a.x, a.y, l1.x, l1.y, strokeHex, 1.2);
-          addLine(l2.x, l2.y, b.x, b.y, strokeHex, 1.2);
-          addLine(mTop.x, mTop.y, mBot.x, mBot.y, strokeHex, 1.4);
-          addLine(pTop.x, pTop.y, pBot.x, pBot.y, strokeHex, 1.4);
-        } else if (comp.type === 'resistor') {
-          const pts = [[-72, 0], [-18, 0], [-15, -7], [-9, 7], [-3, -7], [3, 7], [9, -7], [15, 7], [18, 0], [72, 0]]
-            .map(([lx, ly]) => localToPdf(comp, lx, ly));
-          for (let i = 1; i < pts.length; i++) {
-            addLine(pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y, strokeHex, 1.2);
+          addLine(center.x - ux * 4 - px * 8, center.y - uy * 4 - py * 8, center.x - ux * 4 + px * 8, center.y - uy * 4 + py * 8, '#d9e3e8', 1.4);
+          addLine(center.x + ux * 4 - px * 13, center.y + uy * 4 - py * 13, center.x + ux * 4 + px * 13, center.y + uy * 4 + py * 13, '#65e2bd', 1.8);
+        } else if (comp.type === 'isource' || comp.type === 'lamp') {
+          const strokeHex = comp.type === 'lamp' ? '#efbd6c' : '#65e2bd';
+          addCircle(center.x, center.y, bodyHalf, '#10161d', false);
+          addCircle(center.x, center.y, bodyHalf, strokeHex, true, 1.3);
+          if (comp.type === 'lamp') {
+            addLine(center.x - 6, center.y - 6, center.x + 6, center.y + 6, '#efbd6c', 1.2);
+            addLine(center.x - 6, center.y + 6, center.x + 6, center.y - 6, '#efbd6c', 1.2);
+          } else {
+            addLine(center.x - ux * 7, center.y - uy * 7, center.x + ux * 7, center.y + uy * 7, '#65e2bd', 1.3);
           }
-        } else if (comp.type === 'lamp') {
-          const a = localToPdf(comp, -48, 0), l1 = localToPdf(comp, -20, 0);
-          const l2 = localToPdf(comp, 20, 0), b = localToPdf(comp, 48, 0);
-          const c = localToPdf(comp, 0, 0);
-          const x1 = localToPdf(comp, -8, -8), x2 = localToPdf(comp, 8, 8);
-          const x3 = localToPdf(comp, -8, 8), x4 = localToPdf(comp, 8, -8);
-          addLine(a.x, a.y, l1.x, l1.y, strokeHex, 1.2);
-          addLine(l2.x, l2.y, b.x, b.y, strokeHex, 1.2);
-          addCircle(c.x, c.y, 20 * scale, strokeHex, true);
-          addLine(x1.x, x1.y, x2.x, x2.y, strokeHex, 1.1);
-          addLine(x3.x, x3.y, x4.x, x4.y, strokeHex, 1.1);
+        } else if (['vcvs', 'ccvs', 'vccs', 'cccs'].includes(comp.type)) {
+          addPolygon([
+            { x: center.x + ux * bodyHalf, y: center.y + uy * bodyHalf },
+            { x: center.x + px * bodyHalf, y: center.y + py * bodyHalf },
+            { x: center.x - ux * bodyHalf, y: center.y - uy * bodyHalf },
+            { x: center.x - px * bodyHalf, y: center.y - py * bodyHalf }
+          ], '#10161d', false);
+          addPolygon([
+            { x: center.x + ux * bodyHalf, y: center.y + uy * bodyHalf },
+            { x: center.x + px * bodyHalf, y: center.y + py * bodyHalf },
+            { x: center.x - ux * bodyHalf, y: center.y - uy * bodyHalf },
+            { x: center.x - px * bodyHalf, y: center.y - py * bodyHalf }
+          ], '#efbd6c', true, 1.2);
         } else if (comp.type === 'switch') {
-          const a = localToPdf(comp, -48, 0), l1 = localToPdf(comp, -10, 0);
-          const l2 = localToPdf(comp, 10, 0), b = localToPdf(comp, 48, 0);
-          const armEnd = localToPdf(comp, comp.closed ? 10 : 7, comp.closed ? 0 : -14);
-          addLine(a.x, a.y, l1.x, l1.y, strokeHex, 1.2);
-          addLine(l2.x, l2.y, b.x, b.y, strokeHex, 1.2);
-          addLine(l1.x, l1.y, armEnd.x, armEnd.y, '#65e2bd', 1.3);
-        } else if (comp.type === 'ground') {
-          const p0 = localToPdf(comp, 0, 0), p1 = localToPdf(comp, 0, 8);
-          const g1a = localToPdf(comp, -13, 8), g1b = localToPdf(comp, 13, 8);
-          const g2a = localToPdf(comp, -8, 14), g2b = localToPdf(comp, 8, 14);
-          const g3a = localToPdf(comp, -3, 20), g3b = localToPdf(comp, 3, 20);
-          addLine(p0.x, p0.y, p1.x, p1.y, strokeHex, 1.2);
-          addLine(g1a.x, g1a.y, g1b.x, g1b.y, strokeHex, 1.2);
-          addLine(g2a.x, g2a.y, g2b.x, g2b.y, strokeHex, 1.2);
-          addLine(g3a.x, g3a.y, g3b.x, g3b.y, strokeHex, 1.2);
+          addCircle(lead1End.x, lead1End.y, 2, '#65e2bd', false);
+          addCircle(lead2Start.x, lead2Start.y, 2, '#65e2bd', false);
+          if (comp.closed) {
+            addLine(lead1End.x, lead1End.y, lead2Start.x, lead2Start.y, '#65e2bd', 1.5);
+          } else {
+            addLine(lead1End.x, lead1End.y, lead2Start.x + px * 9, lead2Start.y + py * 9, '#e06358', 1.5);
+          }
+        } else {
+          const hw = bodyHalf;
+          const hh = 5;
+          addPolygon([
+            { x: center.x - ux * hw - px * hh, y: center.y - uy * hw - py * hh },
+            { x: center.x + ux * hw - px * hh, y: center.y + uy * hw - py * hh },
+            { x: center.x + ux * hw + px * hh, y: center.y + uy * hw + py * hh },
+            { x: center.x - ux * hw + px * hh, y: center.y - uy * hw + py * hh }
+          ], '#10161d', false);
+          addPolygon([
+            { x: center.x - ux * hw - px * hh, y: center.y - uy * hw - py * hh },
+            { x: center.x + ux * hw - px * hh, y: center.y + uy * hw - py * hh },
+            { x: center.x + ux * hw + px * hh, y: center.y + uy * hw + py * hh },
+            { x: center.x - ux * hw + px * hh, y: center.y - uy * hw + py * hh }
+          ], '#d9e3e8', true, 1.2);
         }
 
-        const lblPos = mapPoint({ x: comp.x, y: comp.y + (comp.type === 'ground' ? 28 : 24) });
-        const valText = comp.type === 'battery' ? `${formatNumber(comp.value)}V`
-          : (comp.type === 'resistor' || comp.type === 'lamp') ? `${formatNumber(comp.value)} ohm`
-          : comp.type === 'switch' ? (comp.closed ? 'closed' : 'open') : '';
-        addText(lblPos.x - 14, lblPos.y, `${comp.label}${valText ? ' ' + valText : ''}`, 6.5, '#bac6cf', true, 70);
+        addCircle(mA.x, mA.y, 2.3, '#65e2bd', false);
+        if (posB) addCircle(mB.x, mB.y, 2.3, '#65e2bd', false);
 
-        for (const side of terminalSides(comp)) {
-          const tp = mapPoint(getTerminalPosition(terminalId(comp, side)));
-          addCircle(tp.x, tp.y, 2.3, '#65e2bd', false);
-        }
+        const labelOffsetX = Math.abs(ux) < 0.3 ? 14 : -10;
+        const labelOffsetY = Math.abs(ux) < 0.3 ? 3 : 13;
+        addText(center.x + labelOffsetX, center.y + labelOffsetY, comp.label, 7.2, '#e7edf2', true);
       }
 
       if (result && result.nodeRows) {
         for (const node of result.nodeRows) {
-          const pt = getTerminalPosition(node.terminals[0]);
-          if (!pt) continue;
-          const mp = mapPoint(pt);
-          const badgeText = `${node.name} (${formatVoltage(node.voltage)})`;
-          const bw = Math.max(36, badgeText.length * 3.7 + 8);
-          const bx = mp.x - bw / 2;
-          const by = mp.y + 11;
-          addRect(bx, by, bw, 11, '#17231f');
-          addRect(bx, by, bw, 11, '#50c49b', true);
-          addText(bx + 4, by + 3, badgeText, 6, '#d4ffed', true, bw - 6);
+          const termPos = getTerminalPosition(node.terminals[0]);
+          if (!termPos) continue;
+          const mPt = mapPt(termPos);
+          const tag = `${node.name}: ${formatVoltage(node.voltage)}`;
+          const badgeW = Math.max(44, tag.length * 4.2 + 8);
+          const bx = Math.min(plotRight - badgeW, Math.max(plotLeft, mPt.x - badgeW / 2));
+          const by = Math.min(plotTop - 13, Math.max(plotBottom + 2, mPt.y + 6));
+          addRect(bx, by, badgeW, 11, '#16222c');
+          addRect(bx, by, badgeW, 11, '#65e2bd', true, 0.6);
+          addText(bx + 4, by + 3, tag, 6.2, '#65e2bd', true, badgeW - 6);
         }
       }
 
-      cursorY = panelY - 18;
+      cursorY = panelY - 24;
     }
 
-    if (result && result.branchRows.length) {
-      const chartHeight = 96;
-      ensureSpace(chartHeight + 24);
-      const chartY = cursorY - chartHeight;
-      addRect(margin, chartY, contentWidth, chartHeight, '#ffffff');
-      addRect(margin, chartY, contentWidth, chartHeight, '#dce4e9', true);
-      addText(margin + 10, chartY + chartHeight - 14, 'BRANCH CURRENT DISTRIBUTION (MAGNITUDE)', 7.5, '#1e765c', true);
-
-      const knownCurrents = result.branchRows
-        .map((b) => b.current === null ? null : Math.abs(b.current))
-        .filter((c) => c !== null && Number.isFinite(c));
-      const maxI = Math.max(0, ...knownCurrents) || 1;
-      const plotX = margin + 45;
-      const plotW = contentWidth - 65;
-      const plotBottom = chartY + 20;
-      const plotH = chartHeight - 42;
-
-      addLine(plotX, plotBottom, plotX + plotW, plotBottom, '#9aa6b2', 0.7);
-      addLine(plotX, plotBottom + plotH, plotX + plotW, plotBottom + plotH, '#e4e9ee', 0.5);
-      addText(margin + 8, plotBottom + plotH - 3, formatCurrent(maxI), 6.5, '#647282');
-      addText(margin + 8, plotBottom - 2, '0 A', 6.5, '#647282');
-
-      const slot = plotW / result.branchRows.length;
-      const barW = Math.min(28, Math.max(8, slot * 0.45));
-      result.branchRows.forEach((branch, idx) => {
-        const cx = plotX + slot * (idx + 0.5);
-        const val = branch.current === null ? 0 : Math.abs(branch.current);
-        const bh = Math.max(2, (val / maxI) * plotH);
-        const barHex = branch.current === null ? '#87939f' : branch.current < 0 ? '#5794de' : '#2eaa78';
-        addRect(cx - barW / 2, plotBottom, barW, bh, barHex);
-        addText(cx - 10, chartY + 8, `${branch.label}: ${formatSignedCurrent(branch.current)}`, 6.2, '#34424d', false, slot + 12);
-      });
-
-      cursorY = chartY - 18;
-    }
-
-    if (result) {
-      drawTable('Node Voltages', [
-        { label: 'Node', width: 75 },
-        { label: 'Connected Terminals', width: 345 },
-        { label: 'Voltage', width: 91 }
-      ], result.nodeRows.map((node) => [
-        node.name,
-        node.members.join(', '),
-        formatVoltage(node.voltage)
-      ]));
-
-      drawTable('Component Branch Currents & Voltage Drops (a to b)', [
-        { label: 'Component', width: 155 },
-        { label: 'Voltage (Va - Vb)', width: 170 },
-        { label: 'Current (a to b)', width: 186 }
-      ], result.branchRows.map((branch) => [
-        `${branch.label} (${definitions[branch.type].name})`,
-        branch.voltage === null ? 'Undetermined' : `${formatNumber(branch.voltage)} V`,
-        formatSignedCurrent(branch.current)
-      ]));
-    }
-
+    // Component Summary Table
     const componentRows = realComponents().map((component) => {
-      const detail = component.type === 'switch'
-        ? (component.closed ? 'Closed' : 'Open')
-        : component.type === 'ground'
-          ? '0 V reference'
-          : `${formatNumber(component.value)} ${definitions[component.type].unit}`;
-      return [component.label, definitions[component.type].name, detail];
+      const def = definitions[component.type];
+      let spec = '0 V Reference';
+      if (component.type === 'switch') {
+        spec = component.closed ? 'Closed (0 ohm)' : 'Open (Infinite ohm)';
+      } else if (component.value !== null) {
+        spec = `${formatNumber(component.value)} ${def.unit}`;
+        if (def.dependent) {
+          const ctrl = componentById(component.controlId);
+          spec += ` (ctrl: ${ctrl ? ctrl.label : 'None'})`;
+        }
+      }
+      const branch = result ? result.branchRows.find((b) => b.id === component.id) : null;
+      const dropText = branch ? formatVoltage(branch.voltage) : (component.type === 'ground' ? '0 V' : 'N/A');
+      const curText = branch ? formatSignedCurrent(branch.current) : (component.type === 'ground' ? '0 A' : 'N/A');
+      const pwrText = branch ? formatPower(branch.power) : (component.type === 'ground' ? '0 W' : 'N/A');
+      return [component.label, def.name, spec, dropText, curText, pwrText];
     });
-    drawTable('Circuit Components', [
-      { label: 'Label', width: 120 },
-      { label: 'Type', width: 195 },
-      { label: 'Value / State', width: 196 }
+
+    drawTable('Circuit Components & Operating Values', [
+      { label: 'ID', width: 44, bold: true, color: '#18684f' },
+      { label: 'Component Type', width: 136 },
+      { label: 'Specification', width: 118 },
+      { label: 'Voltage (Va - Vb)', width: 75 },
+      { label: 'Current (a -> b)', width: 74, bold: true },
+      { label: 'Power', width: 68, bold: true, color: '#18684f' }
     ], componentRows);
+
+    if (result && result.nodeRows.length) {
+      const nodeRows = result.nodeRows.map((node) => [
+        node.name,
+        formatVoltage(node.voltage),
+        node.members.join(', ')
+      ]);
+      drawTable('Identified Nodes & Voltages', [
+        { label: 'Node', width: 70, bold: true, color: '#18684f' },
+        { label: 'Potential (V)', width: 105, bold: true },
+        { label: 'Connected Terminals', width: 340 }
+      ], nodeRows);
+    }
 
     closePage();
 
+    // Build Binary PDF 1.4 with optional DeviceRGB Image XObject
+    const encoder = new TextEncoder();
     const objects = [];
-    const addObject = (value) => { objects.push(value); return objects.length; };
-    addObject('<< /Type /Catalog /Pages 2 0 R >>');
-    addObject(`<< /Type /Pages /Kids [${pages.map((_, index) => `${5 + index * 2} 0 R`).join(' ')}] /Count ${pages.length} >>`);
-    addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
-    addObject('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
-    pages.forEach((content, index) => {
-      const pageId = 5 + index * 2;
-      const contentId = pageId + 1;
-      addObject(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`);
-      addObject(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
-    });
+    const addObject = (headerStr, binaryStream = null) => {
+      objects.push({ headerStr, binaryStream });
+      return objects.length;
+    };
 
-    let pdf = '%PDF-1.4\n';
+    const toUnicodeStream = [
+      '/CIDInit /ProcSet findresource begin',
+      '12 dict begin',
+      'begincmap',
+      '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
+      '/CMapName /Adobe-Identity-UCS def',
+      '/CMapType 2 def',
+      '1 begincodespacerange',
+      '<20> <7E>',
+      'endcodespacerange',
+      '1 beginbfrange',
+      '<20> <7E> <0020>',
+      'endbfrange',
+      'endcmap',
+      'CMapName currentdict /CMap defineresource pop',
+      'end',
+      'end'
+    ].join('\n');
+
+    const toUnicodeId = addObject(`<< /Length ${toUnicodeStream.length} >>\nstream\n${toUnicodeStream}\nendstream`);
+    const fontRegularId = addObject(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode ${toUnicodeId} 0 R >>`);
+    const fontBoldId = addObject(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /ToUnicode ${toUnicodeId} 0 R >>`);
+
+    let imageXObjectId = null;
+    if (workspaceSnapshot && workspaceSnapshot.rgba) {
+      const { width, height, rgba } = workspaceSnapshot;
+      const rgbBytes = new Uint8Array(width * height * 3);
+      for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+        rgbBytes[j] = rgba[i];
+        rgbBytes[j + 1] = rgba[i + 1];
+        rgbBytes[j + 2] = rgba[i + 2];
+      }
+      imageXObjectId = addObject(
+        `<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Length ${rgbBytes.length} >>`,
+        rgbBytes
+      );
+    }
+
+    const pageIds = [];
+    const pagesPlaceholderId = addObject('');
+    const xObjectResource = imageXObjectId ? ` /XObject << /Im1 ${imageXObjectId} 0 R >>` : '';
+
+    for (const content of pages) {
+      const streamId = addObject(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+      const pageId = addObject(
+        `<< /Type /Page /Parent ${pagesPlaceholderId} 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
+        `/Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >>${xObjectResource} >> /Contents ${streamId} 0 R >>`
+      );
+      pageIds.push(pageId);
+    }
+
+    objects[pagesPlaceholderId - 1].headerStr = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+    const catalogId = addObject(`<< /Type /Catalog /Pages ${pagesPlaceholderId} 0 R >>`);
+
+    const chunks = [];
+    let byteOffset = 0;
+    const pushStr = (str) => {
+      const bytes = encoder.encode(str);
+      chunks.push(bytes);
+      byteOffset += bytes.length;
+    };
+    const pushBytes = (bytes) => {
+      chunks.push(bytes);
+      byteOffset += bytes.length;
+    };
+
+    pushStr('%PDF-1.4\n');
     const offsets = [0];
-    objects.forEach((object, index) => {
-      offsets.push(pdf.length);
-      pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
-    });
-    const xrefOffset = pdf.length;
-    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
-    for (const offset of offsets.slice(1)) pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
-    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
 
-    return new Blob([pdf], { type: 'application/pdf' });
+    objects.forEach((obj, index) => {
+      offsets.push(byteOffset);
+      pushStr(`${index + 1} 0 obj\n${obj.headerStr}\n`);
+      if (obj.binaryStream) {
+        pushStr('stream\n');
+        pushBytes(obj.binaryStream);
+        pushStr('\nendstream\n');
+      }
+      pushStr('endobj\n');
+    });
+
+    const xrefStart = byteOffset;
+    pushStr(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`);
+    for (let i = 1; i <= objects.length; i++) {
+      pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+    }
+    pushStr(`trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+    return new Blob(chunks, { type: 'application/pdf' });
   }
 
   window.CircuitPDF = {

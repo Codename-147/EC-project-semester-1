@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
   <title>Current Circuit Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,204 +10,272 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Current Circuit Studio home">
-        <span class="brand-mark" aria-hidden="true">⌁</span>
-        <span>current<span class="brand-light">.</span></span>
-      </a>
-      <div class="project-name"><span class="project-dot"></span> Untitled circuit</div>
-      <div class="top-actions">
-        <button class="run-button" id="top-run-button"><span aria-hidden="true">▶</span> Run</button>
-        <button class="save-button" id="save-button" aria-label="Save report as PDF" title="Save report as PDF"><span aria-hidden="true">↓</span> Save PDF</button>
-        <button class="icon-button" id="help-button" aria-label="Show keyboard shortcuts" title="Keyboard shortcuts">?</button>
-        <button class="share-button" id="reset-button">New circuit <span aria-hidden="true">＋</span></button>
-      </div>
-    </header>
+  <div class="viewport-stage">
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Current Circuit Studio home" onclick="return false;">
+          <span class="brand-mark" aria-hidden="true">⌁</span>
+          <span>current<span class="brand-light">.</span></span>
+        </a>
+        <div class="project-name"><span class="project-dot"></span> Untitled circuit</div>
+        <div class="top-actions">
+          <button class="icon-button" id="theme-toggle-button" type="button" aria-label="Toggle Light or Dark theme" title="Switch to Light theme">☀️</button>
+          <button class="run-button" id="top-run-button" type="button"><span aria-hidden="true">▶</span> Run</button>
+          <button class="save-button" id="save-button" type="button" aria-label="Save report as PDF" title="Save report as PDF"><span aria-hidden="true">↓</span><span class="btn-text">Save PDF</span></button>
+          <button class="icon-button" id="help-button" type="button" aria-label="Show shortcuts and touch gestures" title="Shortcuts & gestures">?</button>
+          <button class="share-button" id="reset-button" type="button" title="Start new empty circuit">New circuit <span aria-hidden="true">＋</span></button>
+        </div>
+      </header>
 
-    <main class="workspace">
-      <aside class="component-panel" aria-label="Circuit components">
-        <div class="panel-heading">
-          <span class="eyebrow">BUILD</span>
-          <h1>Components</h1>
-          <p>Click to add to your circuit</p>
-        </div>
-        <div class="component-list">
-          <button class="component-option" data-add="battery">
-            <span class="component-icon battery-icon" aria-hidden="true"><i></i><i></i></span>
-            <span><strong>DC source</strong><small>Battery · 9 V</small></span><kbd>B</kbd>
-          </button>
-          <button class="component-option" data-add="resistor">
-            <span class="component-icon" aria-hidden="true"><svg class="resistor-icon" viewBox="0 0 32 20"><path d="M1 10h6l3-6 4 12 4-12 4 12 4-6h5"></path></svg></span>
-            <span><strong>Resistor</strong><small>Resistance · 220 Ω</small></span><kbd>R</kbd>
-          </button>
-          <button class="component-option" data-add="lamp">
-            <span class="component-icon lamp-icon" aria-hidden="true">✳</span>
-            <span><strong>Lamp</strong><small>Load · 100 Ω</small></span><kbd>L</kbd>
-          </button>
-          <button class="component-option" data-add="switch">
-            <span class="component-icon switch-icon" aria-hidden="true"><i></i></span>
-            <span><strong>Switch</strong><small>Toggle · on / off</small></span><kbd>S</kbd>
-          </button>
-          <button class="component-option" data-add="ground">
-            <span class="component-icon ground-icon" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M12 1v12M4 13h16M7 18h10M10 23h4"></path></svg></span>
-            <span><strong>Ground</strong><small>Reference · 0 V</small></span><kbd>G</kbd>
-          </button>
-        </div>
+      <main class="workspace">
+        <aside class="component-panel" aria-label="Circuit components">
+          <div class="panel-heading">
+            <span class="eyebrow">BUILD</span>
+            <h1>Components</h1>
+            <p>Tap to add to your circuit</p>
+          </div>
+          <div class="component-group-label">Basic &amp; Passive</div>
+          <div class="component-list">
+            <button class="component-option" data-add="battery" type="button">
+              <span class="component-icon battery-icon" aria-hidden="true"><i></i><i></i></span>
+              <span><strong>DC source</strong><small>Voltage · 9 V</small></span><kbd>B</kbd>
+            </button>
+            <button class="component-option" data-add="resistor" type="button">
+              <span class="component-icon" aria-hidden="true"><svg class="resistor-icon" viewBox="0 0 32 20"><path d="M1 10h6l3-6 4 12 4-12 4 12 4-6h5"></path></svg></span>
+              <span><strong>Resistor</strong><small>Resistance · 220 Ω</small></span><kbd>R</kbd>
+            </button>
+            <button class="component-option" data-add="lamp" type="button">
+              <span class="component-icon lamp-icon" aria-hidden="true">✳</span>
+              <span><strong>Lamp</strong><small>Load · 100 Ω</small></span><kbd>L</kbd>
+            </button>
+            <button class="component-option" data-add="switch" type="button">
+              <span class="component-icon switch-icon" aria-hidden="true"><i></i></span>
+              <span><strong>Switch</strong><small>Toggle · on / off</small></span><kbd>S</kbd>
+            </button>
+            <button class="component-option" data-add="ground" type="button">
+              <span class="component-icon ground-icon" aria-hidden="true"><svg viewBox="0 0 24 28"><path d="M12 1v12M4 13h16M7 18h10M10 23h4"></path></svg></span>
+              <span><strong>Ground</strong><small>Reference · 0 V</small></span><kbd>G</kbd>
+            </button>
+          </div>
 
-        <div class="panel-divider"></div>
-        <div class="tools-heading"><span class="eyebrow">TOOLS</span></div>
-        <button class="tool-option active" id="select-tool">
-          <span class="tool-glyph" aria-hidden="true">↖</span>
-          <span><strong>Select &amp; move</strong><small>Drag components around</small></span>
-          <kbd>V</kbd>
-        </button>
-        <button class="tool-option" id="wire-tool">
-          <span class="tool-glyph wire-glyph" aria-hidden="true">⌁</span>
-          <span><strong>Connect wire</strong><small>Click two grid nodes</small></span>
-          <kbd>W</kbd>
-        </button>
+          <div class="component-group-label">Current &amp; Dependent Sources</div>
+          <div class="component-list">
+            <button class="component-option" data-add="isource" type="button" title="Independent DC Current Source">
+              <span class="component-icon" aria-hidden="true">I→</span>
+              <span><strong>DC current</strong><small>Current · 0.05 A</small></span><kbd>I</kbd>
+            </button>
+            <button class="component-option" data-add="vcvs" type="button" title="Voltage-Dependent DC Voltage Source">
+              <span class="component-icon" aria-hidden="true"><span class="dep-diamond"><span>V</span></span></span>
+              <span><strong>VCVS</strong><small>Volt-dep V · μ·Vx</small></span><kbd>1</kbd>
+            </button>
+            <button class="component-option" data-add="ccvs" type="button" title="Current-Dependent DC Voltage Source">
+              <span class="component-icon" aria-hidden="true"><span class="dep-diamond"><span>H</span></span></span>
+              <span><strong>CCVS</strong><small>Curr-dep V · r·Ix</small></span><kbd>2</kbd>
+            </button>
+            <button class="component-option" data-add="vccs" type="button" title="Voltage-Dependent DC Current Source">
+              <span class="component-icon" aria-hidden="true"><span class="dep-diamond"><span>G</span></span></span>
+              <span><strong>VCCS</strong><small>Volt-dep I · g·Vx</small></span><kbd>3</kbd>
+            </button>
+            <button class="component-option" data-add="cccs" type="button" title="Current-Dependent DC Current Source">
+              <span class="component-icon" aria-hidden="true"><span class="dep-diamond"><span>F</span></span></span>
+              <span><strong>CCCS</strong><small>Curr-dep I · β·Ix</small></span><kbd>4</kbd>
+            </button>
+          </div>
 
-        <div class="panel-tip">
-          <span class="tip-icon" aria-hidden="true">✳</span>
-          <p><strong>Quick tip</strong><br>Wire the nodes together and add a ground to establish the 0 V reference before running a circuit.</p>
-        </div>
-      </aside>
+          <div class="panel-divider"></div>
+          <div class="tools-heading"><span class="eyebrow">TOOLS</span></div>
+          <div class="tool-row">
+            <button class="tool-option active" id="select-tool" type="button">
+              <span class="tool-glyph" aria-hidden="true">↖</span>
+              <span><strong>Select &amp; move</strong><small>Drag components</small></span>
+              <kbd>V</kbd>
+            </button>
+            <button class="tool-option" id="wire-tool" type="button">
+              <span class="tool-glyph wire-glyph" aria-hidden="true">⌁</span>
+              <span><strong>Connect wire</strong><small>Tap two nodes</small></span>
+              <kbd>W</kbd>
+            </button>
+          </div>
 
-      <section class="canvas-section" id="canvas-section" aria-label="Circuit editor">
-        <div class="canvas-toolbar">
-          <div class="canvas-title"><span class="eyebrow">WORKSPACE</span><strong>DC circuit</strong></div>
-          <div class="canvas-controls">
-            <span class="zoom-label">100%</span>
-            <span class="toolbar-separator"></span>
-            <button id="rotate-button" class="toolbar-button" title="Rotate selected component 45° (R)" aria-label="Rotate selected component">↻ <span>Rotate</span></button>
-            <button id="delete-button" class="toolbar-button danger-button" title="Delete selected component (Delete)" aria-label="Delete selected component">⌫ <span>Delete</span></button>
+          <div class="panel-tip">
+            <span class="tip-icon" aria-hidden="true">✳</span>
+            <p><strong>Quick tip</strong><br>Wire the nodes together and add a ground to establish the 0 V reference. Dependent sources use any branch component as control.</p>
           </div>
-        </div>
-        <div class="canvas-wrap" id="canvas-wrap">
-          <svg id="circuit-canvas" viewBox="0 0 1000 650" role="application" aria-label="Interactive circuit diagram. Select components, connect terminals, and drag to rearrange.">
-            <defs>
-              <pattern id="small-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="#26313d"></circle>
-              </pattern>
-              <pattern id="large-grid" width="120" height="120" patternUnits="userSpaceOnUse">
-                <rect width="120" height="120" fill="url(#small-grid)"></rect>
-                <circle cx="1" cy="1" r="1.5" fill="#334250"></circle>
-              </pattern>
-            </defs>
-            <rect class="canvas-background" width="1000" height="650" fill="url(#large-grid)"></rect>
-            <g id="wire-layer"></g>
-            <g id="component-layer"></g>
-            <g id="node-label-layer" aria-label="Node labels"></g>
-            <g id="connection-layer"></g>
-            <g id="ghost-layer"></g>
-          </svg>
-          <div class="canvas-hint" id="canvas-hint"><span class="hint-key">Right-drag</span> to pan <span class="hint-divider">·</span> Space + drag also works <span class="hint-divider">·</span> Scroll to zoom</div>
-          <div class="wire-instruction hidden" id="wire-instruction" aria-live="polite">
-            <span id="wire-instruction-text">Select a terminal to start a wire</span>
-            <button id="cancel-wire">Cancel</button>
-          </div>
-        </div>
-        <div class="canvas-footer">
-          <span><span class="footer-led"></span> Grid snap on</span>
-          <span id="component-count">4 components · 4 wires</span>
-          <span>DC analysis</span>
-        </div>
-      </section>
+        </aside>
 
-      <aside class="inspector-panel" aria-label="Properties and simulation">
-        <div class="inspector-top">
-          <div class="inspector-tabs">
-            <button class="tab active" id="properties-tab" aria-pressed="true">Properties</button>
-            <button class="tab" id="results-tab" aria-pressed="false">Results</button>
-          </div>
-          <div id="empty-inspector" class="empty-inspector">
-            <div class="empty-symbol" aria-hidden="true">⌖</div>
-            <strong>Nothing selected</strong>
-            <p>Choose a component on the canvas to see its properties.</p>
-          </div>
-          <div id="component-inspector" class="component-inspector hidden">
-            <div class="selected-component">
-              <span id="selected-icon" class="selected-icon"></span>
-              <div><span class="eyebrow">SELECTED COMPONENT</span><strong id="selected-title">Resistor</strong></div>
-            </div>
-            <label class="field-label" for="component-label">Label</label>
-            <input id="component-label" class="text-input" type="text" maxlength="24">
-            <div id="value-field">
-              <label class="field-label" for="component-value" id="value-label">Resistance</label>
-              <div class="number-input-wrap"><input id="component-value" class="text-input" type="number" min="0.01" step="any"><span id="value-unit">Ω</span></div>
-            </div>
-            <div id="switch-field" class="switch-property hidden">
-              <span class="field-label">Switch state</span>
-              <button id="switch-toggle" class="state-toggle"><span class="toggle-knob"></span><span id="switch-state-label">Closed</span></button>
-            </div>
-            <div class="property-note" id="property-note">Drag on the canvas to reposition. Press R to rotate 45°.</div>
-            <button id="inspector-delete" class="text-danger">Delete component <span>⌫</span></button>
-          </div>
-          <div id="wire-inspector" class="component-inspector hidden">
-            <div class="selected-component">
-              <span class="selected-icon" aria-hidden="true">⌁</span>
-              <div><span class="eyebrow">SELECTED OBJECT</span><strong>Wire</strong></div>
-            </div>
-            <p class="property-note">Wires connect component terminals and are included in the node calculation.</p>
-            <button id="wire-delete" class="text-danger">Delete wire <span>⌫</span></button>
-          </div>
-        </div>
-
-        <div class="simulation-card">
-          <div class="sim-heading">
-            <div><span class="eyebrow">LIVE SIMULATION</span><strong>DC operating point</strong></div>
-            <span class="sim-indicator" id="sim-indicator" title="Simulation status"></span>
-          </div>
-          <p class="sim-description">Connect a ground first, then solve voltages and currents across your circuit.</p>
-          <button id="simulate-button" class="simulate-button"><span aria-hidden="true">▶</span> Run simulation</button>
-          <div class="sim-result hidden" id="sim-result" aria-live="polite">
-            <div class="result-line"><span>DC sources</span><strong id="result-voltage">—</strong></div>
-            <div class="result-line"><span>Maximum branch current</span><strong id="result-current">—</strong></div>
-            <div class="result-line"><span>Equivalent resistance (single source)</span><strong id="result-resistance">—</strong></div>
-            <div class="flow-direction hidden" id="flow-direction">
-              <span class="eyebrow">CURRENT DIRECTION</span>
-              <p id="flow-path"></p>
-              <small>Arrows on the wires show conventional current (+ to −).</small>
-            </div>
-            <div class="analysis-results">
-              <h2>Node voltages</h2>
-              <p class="analysis-note">Each disconnected circuit uses its own 0 V reference.</p>
-              <dl id="node-results" class="analysis-list"></dl>
-              <h2>Component branch currents <small>a → b</small></h2>
-              <p class="analysis-note">Ideal wires are merged into nodes; their individual currents are not uniquely defined.</p>
-              <dl id="branch-results" class="analysis-list"></dl>
+        <section class="canvas-section" id="canvas-section" aria-label="Circuit editor">
+          <div class="canvas-toolbar">
+            <div class="canvas-title"><span class="eyebrow">WORKSPACE</span><strong>DC circuit</strong></div>
+            <div class="canvas-controls">
+              <button id="undo-button" class="toolbar-button" type="button" title="Undo last change (Ctrl/Cmd+Z)" aria-label="Undo" disabled>↶ <span>Undo</span></button>
+              <button id="redo-button" class="toolbar-button" type="button" title="Redo change (Ctrl/Cmd+Y)" aria-label="Redo" disabled>↷ <span>Redo</span></button>
+              <span class="toolbar-separator"></span>
+              <div class="zoom-group" role="group" aria-label="Workspace zoom controls">
+                <button id="zoom-out-button" class="zoom-btn" type="button" title="Zoom out" aria-label="Zoom out">−</button>
+                <span class="zoom-label" id="zoom-reset-label" title="Reset zoom to 100%">100%</span>
+                <button id="zoom-in-button" class="zoom-btn" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+                <button id="zoom-fit-button" class="zoom-btn" type="button" title="Fit circuit in view" aria-label="Fit circuit">Fit</button>
+              </div>
+              <span class="toolbar-separator"></span>
+              <button id="rotate-button" class="toolbar-button" type="button" title="Rotate selected component 45° (R)" aria-label="Rotate selected component">↻ <span>Rotate</span></button>
+              <button id="delete-button" class="toolbar-button danger-button" type="button" title="Delete selected component (Delete)" aria-label="Delete selected component">⌫ <span>Delete</span></button>
             </div>
           </div>
-          <section class="graph-card" aria-labelledby="graph-title">
-            <div class="graph-heading">
-              <div><span class="eyebrow">LIVE METRICS</span><strong id="graph-title">Branch current</strong></div>
-              <span class="graph-live"><i></i> DC</span>
-            </div>
-            <p class="graph-empty" id="graph-empty">Run the simulation to plot component currents.</p>
-            <svg id="current-graph" class="current-graph hidden" viewBox="0 0 280 140" role="img" aria-label="Graph of branch current by component">
-              <g id="current-graph-layer"></g>
+          <div class="canvas-wrap" id="canvas-wrap">
+            <svg id="circuit-canvas" viewBox="0 0 1000 650" role="application" aria-label="Interactive circuit diagram. Select components, connect terminals, and drag to rearrange.">
+              <defs>
+                <pattern id="small-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                  <circle cx="1" cy="1" r="1.1" fill="var(--grid-minor)"></circle>
+                </pattern>
+                <pattern id="large-grid" width="120" height="120" patternUnits="userSpaceOnUse">
+                  <rect width="120" height="120" fill="url(#small-grid)"></rect>
+                  <circle cx="1" cy="1" r="1.7" fill="var(--grid-major)"></circle>
+                </pattern>
+              </defs>
+              <rect class="canvas-background" x="-1000" y="-1000" width="4000" height="4000" fill="url(#large-grid)"></rect>
+              <g id="wire-layer"></g>
+              <g id="component-layer"></g>
+              <g id="node-label-layer" aria-label="Node labels"></g>
+              <g id="connection-layer"></g>
+              <g id="ghost-layer"></g>
             </svg>
-            <p class="graph-caption hidden" id="current-graph-caption">Green: a → b · Blue: b → a</p>
-          </section>
-          <div class="sim-message" id="sim-message" aria-live="polite">Example circuit ready. Run the simulation to see node voltages and branch currents.</div>
-        </div>
-        <div class="inspector-foot"><span>Built for learning</span><span>Current Studio <b>·</b> v1.0</span></div>
-      </aside>
-    </main>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
-      <div class="help-dialog">
-        <button class="modal-close" id="close-help" aria-label="Close shortcuts">×</button>
-        <span class="eyebrow">QUICK REFERENCE</span>
-        <h2 id="help-title">Keyboard shortcuts</h2>
-        <div class="shortcut-row"><span>Select &amp; move</span><kbd>V</kbd></div>
-        <div class="shortcut-row"><span>Wire tool</span><kbd>W</kbd></div>
-        <div class="shortcut-row"><span>Rotate selected (45°)</span><kbd>R</kbd></div>
-        <div class="shortcut-row"><span>Delete selected</span><kbd>Del</kbd></div>
-        <div class="shortcut-row"><span>Cancel current action</span><kbd>Esc</kbd></div>
-        <p>Or use the component buttons to quickly add a battery, resistor, lamp, switch, or ground.</p>
-      </div>
+            <div class="canvas-hint" id="canvas-hint">
+              <span><span class="hint-key">Right-drag / 1-finger</span> pan</span>
+              <span class="hint-divider">·</span>
+              <span><span class="hint-key">Smooth Scroll / Pinch</span> zoom</span>
+            </div>
+            <div class="wire-instruction hidden" id="wire-instruction" aria-live="polite">
+              <span id="wire-instruction-text">Tap a terminal or grid node to start a wire</span>
+              <button id="cancel-wire" type="button">Cancel</button>
+            </div>
+          </div>
+          <div class="canvas-footer">
+            <span><span class="footer-led"></span> Grid snap on</span>
+            <span id="component-count">4 components · 8 wires</span>
+            <span>DC analysis</span>
+          </div>
+        </section>
+
+        <aside class="inspector-panel" aria-label="Properties and simulation">
+          <div class="inspector-top" id="inspector-properties-pane">
+            <div class="inspector-tabs">
+              <button class="tab active" id="properties-tab" type="button" aria-pressed="true">Properties</button>
+              <button class="tab" id="results-tab" type="button" aria-pressed="false">Results</button>
+            </div>
+            <div id="properties-body">
+              <div id="empty-inspector" class="empty-inspector">
+                <div class="empty-symbol" aria-hidden="true">⌖</div>
+                <strong>Nothing selected</strong>
+                <p>Tap a component on the canvas to edit its properties or toggle a switch.</p>
+              </div>
+              <div id="component-inspector" class="component-inspector hidden">
+                <div class="selected-component">
+                  <span id="selected-icon" class="selected-icon"></span>
+                  <div><span class="eyebrow">SELECTED COMPONENT</span><strong id="selected-title">Resistor</strong></div>
+                </div>
+                <label class="field-label" for="component-label">Label</label>
+                <input id="component-label" class="text-input" type="text" maxlength="24">
+                <div id="value-field">
+                  <label class="field-label" for="component-value" id="value-label">Resistance</label>
+                  <div class="number-input-wrap"><input id="component-value" class="text-input" type="number" step="any"><span id="value-unit">Ω</span></div>
+                </div>
+                <div id="control-field" class="hidden">
+                  <label class="field-label" for="component-control" id="control-label">Controlling Element</label>
+                  <select id="component-control" class="select-input"></select>
+                </div>
+                <div id="switch-field" class="switch-property hidden">
+                  <span class="field-label">Switch state</span>
+                  <button id="switch-toggle" class="state-toggle" type="button"><span class="toggle-knob"></span><span id="switch-state-label">Closed</span></button>
+                </div>
+                <div class="property-note" id="property-note">Drag on the canvas to reposition. Press R or tap Rotate to turn 45°.</div>
+                <button id="inspector-delete" class="text-danger" type="button">Delete component <span>⌫</span></button>
+              </div>
+              <div id="wire-inspector" class="component-inspector hidden">
+                <div class="selected-component">
+                  <span class="selected-icon" aria-hidden="true">⌁</span>
+                  <div><span class="eyebrow">SELECTED OBJECT</span><strong>Wire</strong></div>
+                </div>
+                <p class="property-note">Wires connect component terminals and are included in the node calculation.</p>
+                <button id="wire-delete" class="text-danger" type="button">Delete wire <span>⌫</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="simulation-card" id="simulation-pane">
+            <div class="sim-heading">
+              <div><span class="eyebrow">LIVE SIMULATION</span><strong>DC operating point</strong></div>
+              <span class="sim-indicator" id="sim-indicator" title="Simulation status"></span>
+            </div>
+            <p class="sim-description">Connect a ground first, then solve voltages, currents, and power across your circuit.</p>
+            <button id="simulate-button" class="simulate-button" type="button"><span aria-hidden="true">▶</span> Run simulation</button>
+            <div class="sim-result hidden" id="sim-result" aria-live="polite">
+              <div class="result-line"><span>Independent sources</span><strong id="result-voltage">—</strong></div>
+              <div class="result-line"><span>Maximum branch current</span><strong id="result-current">—</strong></div>
+              <div class="result-line"><span>Total load power</span><strong id="result-power">—</strong></div>
+              <div class="result-line"><span>Equivalent resistance</span><strong id="result-resistance">—</strong></div>
+              <div class="flow-direction hidden" id="flow-direction">
+                <span class="eyebrow">CURRENT DIRECTION</span>
+                <p id="flow-path"></p>
+                <small>Arrows on the wires show conventional current (+ to −).</small>
+              </div>
+              <div class="analysis-results">
+                <h2>Identified nodes &amp; voltages</h2>
+                <p class="analysis-note">GND is the 0 V reference; other electrical nodes are labeled N1, N2, etc.</p>
+                <dl id="node-results" class="analysis-list"></dl>
+                <h2>Component branch currents <small>a → b</small></h2>
+                <p class="analysis-note">Ideal wires are merged into nodes; their individual currents are not uniquely defined.</p>
+                <dl id="branch-results" class="analysis-list"></dl>
+              </div>
+            </div>
+
+            <section class="graph-card" aria-labelledby="line-graph-title">
+              <div class="graph-heading">
+                <div><span class="eyebrow">VOLTAGE PROFILE</span><strong id="line-graph-title">Node &amp; drop trend</strong></div>
+                <span class="graph-live"><i></i> V</span>
+              </div>
+              <p class="graph-empty" id="line-graph-empty">Run the simulation to plot the voltage line graph.</p>
+              <svg id="voltage-line-graph" class="current-graph hidden" viewBox="0 0 280 132" role="img" aria-label="Line graph of node voltages">
+                <g id="voltage-line-layer"></g>
+              </svg>
+              <p class="graph-caption hidden" id="line-graph-caption">Nodal potential profile relative to GND (0 V)</p>
+            </section>
+
+            <section class="graph-card" aria-labelledby="graph-title">
+              <div class="graph-heading">
+                <div><span class="eyebrow">LIVE METRICS</span><strong id="graph-title">Branch current</strong></div>
+                <span class="graph-live"><i></i> DC</span>
+              </div>
+              <p class="graph-empty" id="graph-empty">Run the simulation to plot component currents.</p>
+              <svg id="current-graph" class="current-graph hidden" viewBox="0 0 280 140" role="img" aria-label="Graph of branch current by component">
+                <g id="current-graph-layer"></g>
+              </svg>
+              <p class="graph-caption hidden" id="current-graph-caption">Green: a → b · Blue: b → a</p>
+            </section>
+
+            <div class="sim-message" id="sim-message" aria-live="polite">Example circuit ready. Run the simulation to see node voltages and branch currents.</div>
+          </div>
+          <div class="inspector-foot"><span>Built for learning</span><span>Current Studio <b>·</b> v1.3</span></div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-dialog">
+      <button class="modal-close" id="close-help" type="button" aria-label="Close help">×</button>
+      <span class="eyebrow">QUICK REFERENCE</span>
+      <h2 id="help-title">Touch gestures &amp; shortcuts</h2>
+      <div class="shortcut-row"><span>Pan workspace</span><kbd>1-Finger Drag / Right-Drag</kbd></div>
+      <div class="shortcut-row"><span>Zoom workspace</span><kbd>2-Finger Pinch / Smooth Scroll</kbd></div>
+      <div class="shortcut-row"><span>Undo / Redo</span><kbd>Ctrl+Z / Ctrl+Y</kbd></div>
+      <div class="shortcut-row"><span>Select &amp; move</span><kbd>V</kbd></div>
+      <div class="shortcut-row"><span>Wire tool</span><kbd>W</kbd></div>
+      <div class="shortcut-row"><span>Rotate selected (45°)</span><kbd>R</kbd></div>
+      <div class="shortcut-row"><span>Delete selected</span><kbd>Del</kbd></div>
+      <div class="shortcut-row"><span>Cancel current action</span><kbd>Esc</kbd></div>
+      <p>Dependent sources (VCVS, CCVS, VCCS, CCCS) let you pick any branch component in your circuit to sense its voltage (Va − Vb) or current (a → b).</p>
     </div>
   </div>
 
